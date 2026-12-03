@@ -163,6 +163,8 @@ export function reasonLabel(reason: string | null | undefined): string {
   // Owner 2026-11-26.
   if (reason === "entry_filter:long_weak_break") return "лонг на слабом сломе: свеча слома меньше 3%";
   if (reason === "entry_filter:short_daily_uptrend") return "шорт против дневного тренда монеты: +DI выше −DI на 1D";
+  // Owner 2026-12-03.
+  if (reason === "entry_filter:short_crowd_long") return "шорт против толпы в лонгах: на Binance больше 75% аккаунтов в лонге";
   if (reason.startsWith("entry_filter:")) return `фильтр лонгов: ${reason.slice(13).split(",").map((r) => FILTER_LABEL[r] ?? r).join(", ")}`;
   return REASON_LABEL[reason] ?? reason;
 }

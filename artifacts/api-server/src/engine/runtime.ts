@@ -35,6 +35,7 @@ import { marketMetrics } from "./metrics";
 import { shortUptrend } from "./short-uptrend";
 import { longZoneVolume, widenShortStop } from "./entry-rules-1117";
 import { longBreakStrength, shortDailyTrend } from "./entry-rules-1126";
+import { binanceLongPct, shortCrowdLong } from "./entry-rules-1203";
 
 /** LTF bars walked per evaluation (enough for the LTF structure to settle). */
 const LTF_WINDOW = 400;
@@ -210,6 +211,14 @@ async function openSignal(symbol: string, s: SetupSignal, confluence: string[] =
     if (up.block) {
       await recordDecision(symbol, s.setup, s.barTime, "rejected", "entry_filter:short_uptrend_4h", s.block.id,
         { ...signalDetails(s), shortUptrend: up, chochBar });
+      return "filtered";
+    }
+    // No short when the crowd is heavily long on the coin (owner 2026-12-03): more than 75% of Binance accounts long.
+    const ls = await binanceLongPct(symbol, s.signalAt);
+    const crowd = shortCrowdLong(ls.longPct, ls.barAt);
+    if (crowd.block) {
+      await recordDecision(symbol, s.setup, s.barTime, "rejected", "entry_filter:short_crowd_long", s.block.id,
+        { ...signalDetails(s), crowdLong: crowd, chochBar });
       return "filtered";
     }
   }
